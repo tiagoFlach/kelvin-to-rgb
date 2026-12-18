@@ -14,11 +14,11 @@ const Navbar = () => {
           <h1 className="my-auto font-bold">Kelvin to RGB</h1>
 
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" asChild>
               <Link href="https://github.com/tiagoFlach/kelvin-to-rgb">
                 <SiGithub />
+                <span className="sr-only">GitHub repository</span>
               </Link>
-              <span className="sr-only">Github repo</span>
             </Button>
 
             {/* <LanguageToggle /> */}

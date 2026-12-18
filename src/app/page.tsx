@@ -14,6 +14,7 @@ import {
   ArrowRight,
   Expand,
   Minus,
+  Pause,
   Plus,
   RefreshCcw,
   RotateCcw,
@@ -21,9 +22,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import React, { JSX, useState } from "react";
+import React, { JSX, useRef, useState } from "react";
 import { Label } from "@/components/ui/label";
 import {
+  clamp,
   getHexFromTemperature,
   getHslFromTemperature,
   getRgbFromTemperature,
@@ -34,10 +36,9 @@ import { presets } from "./Preset";
 import { useEffect, useMemo } from "react";
 import { ButtonGroup } from "@/components/ui/button-group";
 
-const minKelvin: number = 0;
+const minKelvin: number = 1000;
 const maxKelvin: number = 15000;
-const defaultKelvin: number = (maxKelvin - minKelvin) / 2;
-// const extraKelvin: number = 40000;
+const defaultKelvin: number = 6500;
 const stepKelvin: number = 100;
 
 const minBrightness: number = 0;
@@ -45,20 +46,65 @@ const maxBrightness: number = 200;
 const defaultBrightness: number = 100;
 const stepBrightness: number = 1;
 
+const animationIntervalMs: number = 50;
+
 const spectre: string[] = getSpectre(minKelvin, maxKelvin, stepKelvin);
-// const spectre = getSpectre(minKelvin, maxKelvin, stepKelvin);
 
-let animation: boolean = false;
+// Slider tick labels, rounded to the nearest step
+const kelvinTicks: number[] = [0, 1, 2, 3].map(
+  (i) =>
+    Math.round((minKelvin + ((maxKelvin - minKelvin) / 3) * i) / stepKelvin) *
+    stepKelvin,
+);
 
-// function expand(): void {
-//   // const element = document.getElementById("color");
-//   // element.requestFullscreen();
-// }
+/**
+ * Moves a value back and forth between min and max while `active` is true.
+ */
+function usePingPong(
+  active: boolean,
+  setValue: React.Dispatch<React.SetStateAction<number>>,
+  min: number,
+  max: number,
+  step: number,
+): void {
+  const direction = useRef<1 | -1>(1);
+
+  useEffect(() => {
+    if (!active) return;
+
+    const id = setInterval(() => {
+      setValue((current) => {
+        const value = clamp(current, min, max);
+        if (value >= max) direction.current = -1;
+        if (value <= min) direction.current = 1;
+        return clamp(value + direction.current * step, min, max);
+      });
+    }, animationIntervalMs);
+
+    return () => clearInterval(id);
+  }, [active, setValue, min, max, step]);
+}
 
 export default function Home(): JSX.Element {
   const [kelvin, setKelvin] = useState(defaultKelvin);
   const [brightness, setBrightness] = useState(defaultBrightness);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isAnimatingKelvin, setIsAnimatingKelvin] = useState(false);
+  const [isAnimatingBrightness, setIsAnimatingBrightness] = useState(false);
+
+  // The number inputs may hold out-of-range values while the user types;
+  // the color is always computed from the clamped values.
+  const safeKelvin = clamp(kelvin, minKelvin, maxKelvin);
+  const safeBrightness = clamp(brightness, minBrightness, maxBrightness);
+
+  usePingPong(isAnimatingKelvin, setKelvin, minKelvin, maxKelvin, stepKelvin);
+  usePingPong(
+    isAnimatingBrightness,
+    setBrightness,
+    minBrightness,
+    maxBrightness,
+    stepBrightness,
+  );
 
   useEffect(() => {
     if (isExpanded) {
@@ -69,12 +115,11 @@ export default function Home(): JSX.Element {
   }, [isExpanded]);
 
   const { rgb, hex, hsl } = useMemo(() => {
-    const rgb = getRgbFromTemperature(kelvin, brightness);
-    const hex = getHexFromTemperature(kelvin, brightness);
-    const hsl = getHslFromTemperature(kelvin, brightness);
+    const rgb = getRgbFromTemperature(safeKelvin, safeBrightness);
+    const hex = getHexFromTemperature(safeKelvin, safeBrightness);
+    const hsl = getHslFromTemperature(safeKelvin, safeBrightness);
     return { rgb, hex, hsl };
-  }, [kelvin, brightness]);
-  // const [expanded, setExpanded] = useState(false);
+  }, [safeKelvin, safeBrightness]);
 
   const handleKelvinChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setKelvin(Number(event.target.value));
@@ -86,36 +131,10 @@ export default function Home(): JSX.Element {
     setBrightness(Number(event.target.value));
   };
 
-  function animateBrightness(): void { }
-  function animateKelvin(): void {
-    animation = !animation;
-    // let orientation: number = 1;
-
-    if (animation) {
-      if (kelvin >= maxKelvin) {
-        setKelvin(maxKelvin);
-      }
-    }
-
-    // while (animation) {
-    //   if (kelvin <= minKelvin) {
-    //     orientation = 1;
-    //   }
-    //   if (kelvin >= maxKelvin) {
-    //     orientation = -1;
-    //   }
-
-    //   setKelvin(kelvin + orientation * stepKelvin);
-    //   setTimeout(() => {
-    //     updateValues();
-    //   }, 1000);
-    // }
-  }
-
   const data: { title: string; value: string }[] = [
     {
       title: "Kelvin",
-      value: `${kelvin}`,
+      value: `${safeKelvin} K`,
     },
     {
       title: "RGB",
@@ -126,7 +145,7 @@ export default function Home(): JSX.Element {
       value: hex,
     },
     {
-      title: "HLS",
+      title: "HSL",
       value: `(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`,
     },
   ];
@@ -140,7 +159,7 @@ export default function Home(): JSX.Element {
             transition={{ type: "tween" }}
             id="color"
             className={cn(
-              "group flex items-end justify-end p-0 border shadow-sm",
+              "group flex items-end justify-end border p-0 shadow-sm",
               isExpanded
                 ? "fixed inset-0 z-50 h-[100dvh] w-screen rounded-none"
                 : "aspect-video max-h-96 w-full rounded-lg",
@@ -149,7 +168,7 @@ export default function Home(): JSX.Element {
               backgroundColor: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`,
             }}
           >
-            <CardContent className={cn("p-3", isExpanded && "pb-12 pr-6")}>
+            <CardContent className={cn("p-3", isExpanded && "pr-6 pb-12")}>
               <Button
                 variant="secondary"
                 size="icon"
@@ -164,32 +183,32 @@ export default function Home(): JSX.Element {
           <div className="flex flex-col gap-6 space-x-0 md:flex-row">
             <div className="flex basis-3/5 flex-col gap-6">
               <div className="flex flex-col space-y-4">
-                <Label htmlFor="default-range">
+                <Label htmlFor="kelvin-range">
                   Select the color temperature:
                 </Label>
                 <div className="flex flex-col space-y-1">
                   <Input
                     type="range"
-                    id="default-range"
+                    id="kelvin-range"
                     min={minKelvin}
                     max={maxKelvin}
                     step={stepKelvin}
-                    value={kelvin}
+                    value={safeKelvin}
                     onChange={handleKelvinChange}
                     className="bg-muted h-2 w-full cursor-pointer appearance-none rounded-lg px-0"
                   />
                   <div className="text-muted-foreground grid grid-cols-7 px-1 text-sm">
                     <span className="col-span-1 col-start-1 text-left">
-                      {minKelvin}
+                      {kelvinTicks[0]}
                     </span>
                     <span className="col-span-1 col-start-3 -translate-x-1/7 text-center">
-                      {minKelvin + (maxKelvin - minKelvin) / 3}
+                      {kelvinTicks[1]}
                     </span>
                     <span className="col-span-1 col-start-5 translate-x-1/7 text-center">
-                      {minKelvin + ((maxKelvin - minKelvin) / 3) * 2}
+                      {kelvinTicks[2]}
                     </span>
                     <span className="col-span-1 col-start-7 text-right">
-                      {maxKelvin}
+                      {kelvinTicks[3]}
                     </span>
                   </div>
                 </div>
@@ -200,9 +219,7 @@ export default function Home(): JSX.Element {
                       size="icon"
                       onClick={() =>
                         setKelvin(
-                          kelvin - stepKelvin >= minKelvin
-                            ? kelvin - stepKelvin
-                            : minKelvin,
+                          clamp(safeKelvin - stepKelvin, minKelvin, maxKelvin),
                         )
                       }
                       title="Decrease Kelvin"
@@ -212,10 +229,13 @@ export default function Home(): JSX.Element {
                     <Input
                       type="number"
                       placeholder="Kelvin"
+                      aria-label="Color temperature in Kelvin"
                       min={minKelvin}
+                      max={maxKelvin}
                       step={stepKelvin}
                       value={kelvin}
                       onChange={handleKelvinChange}
+                      onBlur={() => setKelvin(safeKelvin)}
                       className="w-full text-center"
                     />
                     <Button
@@ -223,9 +243,7 @@ export default function Home(): JSX.Element {
                       size="icon"
                       onClick={() =>
                         setKelvin(
-                          kelvin + stepKelvin <= maxKelvin
-                            ? kelvin + stepKelvin
-                            : maxKelvin,
+                          clamp(safeKelvin + stepKelvin, minKelvin, maxKelvin),
                         )
                       }
                       title="Increase Kelvin"
@@ -236,7 +254,10 @@ export default function Home(): JSX.Element {
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={() => setKelvin(defaultKelvin)}
+                    onClick={() => {
+                      setIsAnimatingKelvin(false);
+                      setKelvin(defaultKelvin);
+                    }}
                     title="Reset"
                   >
                     <RotateCcw />
@@ -244,24 +265,25 @@ export default function Home(): JSX.Element {
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={() => animateKelvin()}
-                    title="Animate"
+                    onClick={() => setIsAnimatingKelvin(!isAnimatingKelvin)}
+                    title={isAnimatingKelvin ? "Stop animation" : "Animate"}
+                    aria-pressed={isAnimatingKelvin}
                   >
-                    <RefreshCcw />
+                    {isAnimatingKelvin ? <Pause /> : <RefreshCcw />}
                   </Button>
                 </div>
               </div>
 
               <div className="flex basis-3/5 flex-col space-y-4">
-                <Label htmlFor="default-range">Select the brightness:</Label>
+                <Label htmlFor="brightness-range">Select the brightness:</Label>
                 <div className="flex flex-col space-y-1">
                   <Input
                     type="range"
-                    id="default-range"
+                    id="brightness-range"
                     min={minBrightness}
                     max={maxBrightness}
                     step={stepBrightness}
-                    value={brightness}
+                    value={safeBrightness}
                     onChange={handleBrightnessChange}
                     className="bg-muted h-2 w-full cursor-pointer appearance-none rounded-lg px-0"
                   />
@@ -292,9 +314,11 @@ export default function Home(): JSX.Element {
                       size="icon"
                       onClick={() =>
                         setBrightness(
-                          brightness - stepBrightness >= minBrightness
-                            ? brightness - stepBrightness
-                            : minBrightness,
+                          clamp(
+                            safeBrightness - stepBrightness,
+                            minBrightness,
+                            maxBrightness,
+                          ),
                         )
                       }
                       title="Decrease brightness"
@@ -303,11 +327,14 @@ export default function Home(): JSX.Element {
                     </Button>
                     <Input
                       type="number"
-                      placeholder="Kelvin"
+                      placeholder="Brightness"
+                      aria-label="Brightness in percent"
                       min={minBrightness}
+                      max={maxBrightness}
                       step={stepBrightness}
                       value={brightness}
                       onChange={handleBrightnessChange}
+                      onBlur={() => setBrightness(safeBrightness)}
                       className="text-center"
                     />
                     <Button
@@ -315,9 +342,11 @@ export default function Home(): JSX.Element {
                       size="icon"
                       onClick={() =>
                         setBrightness(
-                          brightness + stepBrightness <= maxBrightness
-                            ? brightness + stepBrightness
-                            : maxBrightness,
+                          clamp(
+                            safeBrightness + stepBrightness,
+                            minBrightness,
+                            maxBrightness,
+                          ),
                         )
                       }
                       title="Increase brightness"
@@ -328,7 +357,10 @@ export default function Home(): JSX.Element {
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={() => setBrightness(defaultBrightness)}
+                    onClick={() => {
+                      setIsAnimatingBrightness(false);
+                      setBrightness(defaultBrightness);
+                    }}
                     title="Reset"
                   >
                     <RotateCcw />
@@ -336,10 +368,13 @@ export default function Home(): JSX.Element {
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={() => animateBrightness()}
-                    title="Animate"
+                    onClick={() =>
+                      setIsAnimatingBrightness(!isAnimatingBrightness)
+                    }
+                    title={isAnimatingBrightness ? "Stop animation" : "Animate"}
+                    aria-pressed={isAnimatingBrightness}
                   >
-                    <RefreshCcw />
+                    {isAnimatingBrightness ? <Pause /> : <RefreshCcw />}
                   </Button>
                 </div>
               </div>
@@ -382,7 +417,17 @@ export default function Home(): JSX.Element {
                 <Button
                   variant="outline"
                   size="icon"
-                  onClick={() => setKelvin(preset.value || 0)}
+                  onClick={() => {
+                    setIsAnimatingKelvin(false);
+                    setKelvin(
+                      clamp(
+                        preset.value ?? defaultKelvin,
+                        minKelvin,
+                        maxKelvin,
+                      ),
+                    );
+                  }}
+                  title={`Use ${preset.getRangeString()}`}
                   className="my-auto"
                 >
                   <ArrowRight />

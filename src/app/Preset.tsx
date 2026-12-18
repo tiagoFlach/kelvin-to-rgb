@@ -25,7 +25,7 @@ class Preset {
     if (this.value) {
       return `${this.getValue()} K`;
     }
-    return `${this.value_min} - ${this.value_max}`;
+    return `${this.value_min} - ${this.value_max} K`;
   }
 
   getValue(): number | string | null {
