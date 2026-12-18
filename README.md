@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kelvin to RGB
 
-## Getting Started
+Convert a color temperature in Kelvin into RGB, HEX and HSL, and preview the color.
 
-First, run the development server:
+**Live:** https://tiagoflach.github.io/kelvin-to-rgb/
+
+## Features
+
+- Color temperature from 1000 K to 15000 K, with slider, number input and animation
+- Brightness from 0% to 200% (above 100% the color is mixed towards white)
+- RGB, HEX and HSL values
+- Full screen preview
+- Presets for common light sources (candle, incandescent, daylight, screens…)
+- Light and dark theme
+
+## How the conversion works
+
+The color is approximated with the algorithm by
+[Tanner Helland](https://tannerhelland.com/2012/09/18/convert-temperature-rgb-algorithm-code.html),
+a curve fit of black-body radiation data. It is valid between 1000 K and
+40000 K; values outside that range are clamped. See
+[`src/lib/functions.ts`](src/lib/functions.ts).
+
+## Development
+
+Requires Node.js 22.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Script              | What it does            |
+| ------------------- | ----------------------- |
+| `npm run dev`       | Development server      |
+| `npm run build`     | Static export to `out/` |
+| `npm run lint`      | ESLint                  |
+| `npm run typecheck` | TypeScript type check   |
+| `npm test`          | Unit tests (Vitest)     |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+[Next.js](https://nextjs.org) (static export), React, Tailwind CSS,
+[shadcn/ui](https://ui.shadcn.com) and [Motion](https://motion.dev).
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Every push to `main` builds the site and publishes it to GitHub Pages
+([workflow](.github/workflows/nextjs.yml)). In the repository settings,
+**Pages → Source** must be set to **GitHub Actions**.
