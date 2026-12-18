@@ -5,6 +5,7 @@ import { Expand, Shrink } from "lucide-react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n/i18n-provider";
 
 type ColorPreviewProps = {
   rgb: { r: number; g: number; b: number };
@@ -13,6 +14,7 @@ type ColorPreviewProps = {
 /** Color swatch that can expand to full screen. */
 export function ColorPreview({ rgb }: ColorPreviewProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const t = useI18n().messages.preview;
 
   useEffect(() => {
     document.body.style.overflow = isExpanded ? "hidden" : "auto";
@@ -36,7 +38,7 @@ export function ColorPreview({ rgb }: ColorPreviewProps) {
           variant="secondary"
           size="icon"
           onClick={() => setIsExpanded(!isExpanded)}
-          title={isExpanded ? "Exit full screen" : "Full screen"}
+          title={isExpanded ? t.exitFullScreen : t.fullScreen}
           className="rounded-full"
         >
           {isExpanded ? <Shrink /> : <Expand />}
