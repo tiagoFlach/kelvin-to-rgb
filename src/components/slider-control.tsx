@@ -58,7 +58,8 @@ export function SliderControl({
     <div className="flex flex-col space-y-4">
       <Label htmlFor={id}>{label}</Label>
       <div className="flex flex-col space-y-1">
-        <Input
+        {/* Native range input: the shadcn Input styles (border, height) do not fit it. */}
+        <input
           type="range"
           id={id}
           min={min}
@@ -66,27 +67,27 @@ export function SliderControl({
           step={step}
           value={safeValue}
           onChange={handleChange}
-          className="bg-muted accent-primary h-2 w-full cursor-pointer appearance-none rounded-lg px-0"
+          className="range-slider"
+          style={
+            {
+              "--range-fill": `${((safeValue - min) / (max - min)) * 100}%`,
+            } as React.CSSProperties
+          }
         />
-        <div className="text-muted-foreground relative mx-1 h-5 text-xs tabular-nums sm:text-sm">
-          {ticks.map((tick, index) => {
-            const position = ((tick - min) / (max - min)) * 100;
-            const align =
-              index === 0
-                ? ""
-                : index === ticks.length - 1
-                  ? "-translate-x-full"
-                  : "-translate-x-1/2";
-            return (
-              <span
-                key={tick}
-                className={`absolute ${align}`}
-                style={{ left: `${position}%` }}
-              >
-                {tick}
-              </span>
-            );
-          })}
+        <div
+          className="text-muted-foreground relative mx-3.5 h-5 text-xs tabular-nums sm:text-sm"
+          aria-hidden="true"
+        >
+          {/* mx-3.5 is half the 28 px thumb: tick centers line up with it. */}
+          {ticks.map((tick) => (
+            <span
+              key={tick}
+              className="absolute -translate-x-1/2"
+              style={{ left: `${((tick - min) / (max - min)) * 100}%` }}
+            >
+              {tick}
+            </span>
+          ))}
         </div>
       </div>
       <div className="flex flex-row gap-2">
@@ -101,6 +102,9 @@ export function SliderControl({
           </Button>
           <Input
             type="number"
+            // Numeric keypad on iOS instead of the full keyboard.
+            inputMode="numeric"
+            enterKeyHint="done"
             placeholder={name}
             aria-label={name}
             min={min}

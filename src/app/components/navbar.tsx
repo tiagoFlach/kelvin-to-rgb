@@ -11,7 +11,7 @@ const Navbar = () => {
   const t = useI18n().messages.nav;
 
   return (
-    <header className="bg-background/80 supports-[backdrop-filter]:bg-background/60 sticky inset-x-0 top-0 isolate z-10 mb-6 flex shrink-0 items-center gap-2 border-b backdrop-blur">
+    <header className="safe-x bg-background/80 supports-[backdrop-filter]:bg-background/60 sticky inset-x-0 top-0 isolate z-10 mb-6 flex shrink-0 items-center gap-2 border-b backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-5xl items-center px-3 sm:px-4">
         <div className="flex w-full items-center justify-between">
           <h1 className="my-auto font-bold">Kelvin to RGB</h1>
