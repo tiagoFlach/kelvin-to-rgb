@@ -5,17 +5,23 @@
  * @returns {{r:number, g:number, b:number}} - RGB channel intensities (0-255)
  * @description Ported from: http://www.tannerhelland.com/4435/convert-temperature-rgb-algorithm-code/
  */
-export function getRgbFromTemperature(kelvin: number, brightness: number = 100): {
+export const MIN_KELVIN = 1000;
+export const MAX_KELVIN = 40000;
+
+export const clamp = (num: number, min: number, max: number): number =>
+  num < min ? min : num > max ? max : num;
+
+export function getRgbFromTemperature(
+  kelvin: number,
+  brightness: number = 100,
+): {
   r: number;
   g: number;
   b: number;
 } {
-  // Temperature is in Kelvin
-  const temperature: number = kelvin / 100;
+  // The approximation is only valid between 1000 K and 40000 K
+  const temperature: number = clamp(kelvin, MIN_KELVIN, MAX_KELVIN) / 100;
   let r: number, g: number, b: number;
-
-  const clamp = (num: number, min: number, max: number) =>
-    num < min ? min : num > max ? max : num;
 
   if (temperature <= 66) {
     r = 255;
@@ -69,18 +75,21 @@ export function getHexFromRgb(rgb: {
   return "#" + r + g + b;
 }
 
-export function getHexFromTemperature(kelvin: number, brightness: number = 100): string {
+export function getHexFromTemperature(
+  kelvin: number,
+  brightness: number = 100,
+): string {
   return getHexFromRgb(getRgbFromTemperature(kelvin, brightness));
 }
 
-export function getHslFromRgb(rgb: {
-  r: number;
-  g: number;
-  b: number;
-}): { h: number; s: number; l: number } {
-  const r: number = rgb.r /= 255;
-  const g: number = rgb.g /= 255;
-  const b: number = rgb.b /= 255;
+export function getHslFromRgb(rgb: { r: number; g: number; b: number }): {
+  h: number;
+  s: number;
+  l: number;
+} {
+  const r: number = rgb.r / 255;
+  const g: number = rgb.g / 255;
+  const b: number = rgb.b / 255;
 
   // Find greatest and smallest channel values
   const cmin: number = Math.min(r, g, b);
@@ -93,23 +102,18 @@ export function getHslFromRgb(rgb: {
 
   // Calculate hue
   // No difference
-  if (delta == 0)
-    h = 0;
+  if (delta == 0) h = 0;
   // Red is max
-  else if (cmax == r)
-    h = ((g - b) / delta) % 6;
+  else if (cmax == r) h = ((g - b) / delta) % 6;
   // Green is max
-  else if (cmax == g)
-    h = (b - r) / delta + 2;
+  else if (cmax == g) h = (b - r) / delta + 2;
   // Blue is max
-  else
-    h = (r - g) / delta + 4;
+  else h = (r - g) / delta + 4;
 
   h = Math.round(h * 60);
 
   // Make negative hues positive behind 360°
-  if (h < 0)
-    h += 360;
+  if (h < 0) h += 360;
 
   // Calculate lightness
   l = (cmax + cmin) / 2;
@@ -124,7 +128,10 @@ export function getHslFromRgb(rgb: {
   return { h, s, l };
 }
 
-export function getHslFromTemperature(kelvin: number, brightness: number = 100): {
+export function getHslFromTemperature(
+  kelvin: number,
+  brightness: number = 100,
+): {
   h: number;
   s: number;
   l: number;
@@ -134,21 +141,27 @@ export function getHslFromTemperature(kelvin: number, brightness: number = 100):
   return getHslFromRgb(rgb);
 }
 
+/**
+ * Apply a brightness (0-200%) to an RGB color.
+ *
+ * Up to 100% the channels are scaled down towards black. Above 100% the color
+ * is mixed towards white, so the hue is kept instead of clipping channels at 255.
+ */
 export function applyBrightnessToRgb(
   rgb: { r: number; g: number; b: number },
-  brightness: number
+  brightness: number,
 ): { r: number; g: number; b: number } {
-  const factor: number = brightness / 100;
+  const factor: number = clamp(brightness, 0, 200) / 100;
 
-  return {
-    r: Math.min(255, Math.round(rgb.r * factor)),
-    g: Math.min(255, Math.round(rgb.g * factor)),
-    b: Math.min(255, Math.round(rgb.b * factor)),
-  };
+  const apply = (channel: number): number =>
+    factor <= 1
+      ? Math.round(channel * factor)
+      : Math.round(channel + (255 - channel) * (factor - 1));
+
+  return { r: apply(rgb.r), g: apply(rgb.g), b: apply(rgb.b) };
 }
 
 export function getSpectre(min: number, max: number, step: number): string[] {
-  console.log(min, max, step);
   const spectre: string[] = [];
 
   for (let i = min; i <= max; i += step) {

@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Static export for GitHub Pages (generates the `out/` folder).
+  output: "export",
+  // Set by the Pages workflow (e.g. "/kelvin-to-rgb"); empty for local dev.
+  basePath: process.env.PAGES_BASE_PATH || "",
+  images: { unoptimized: true },
 };
 
 export default nextConfig;
