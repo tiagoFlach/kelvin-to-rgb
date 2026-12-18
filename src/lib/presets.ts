@@ -22,10 +22,10 @@ class Preset {
   }
 
   getRangeString(): string {
-    if (this.value) {
-      return `${this.getValue()} K`;
+    if (this.value_min && this.value_max) {
+      return `${this.value_min}–${this.value_max} K`;
     }
-    return `${this.value_min} - ${this.value_max} K`;
+    return `${this.getValue()} K`;
   }
 
   getValue(): number | string | null {

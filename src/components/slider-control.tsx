@@ -63,9 +63,9 @@ export function SliderControl({
           step={step}
           value={safeValue}
           onChange={handleChange}
-          className="bg-muted h-2 w-full cursor-pointer appearance-none rounded-lg px-0"
+          className="bg-muted accent-primary h-2 w-full cursor-pointer appearance-none rounded-lg px-0"
         />
-        <div className="text-muted-foreground relative mx-1 h-5 text-sm">
+        <div className="text-muted-foreground relative mx-1 h-5 text-xs tabular-nums sm:text-sm">
           {ticks.map((tick, index) => {
             const position = ((tick - min) / (max - min)) * 100;
             const align =
@@ -106,7 +106,7 @@ export function SliderControl({
             value={value}
             onChange={handleChange}
             onBlur={() => setValue(safeValue)}
-            className="w-full text-center"
+            className="w-full [appearance:textfield] text-center tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
           <Button
             variant="outline"
