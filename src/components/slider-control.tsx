@@ -1,0 +1,143 @@
+"use client";
+
+import { Minus, Pause, Plus, RefreshCcw, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { usePingPong } from "@/hooks/use-ping-pong";
+import { clamp } from "@/lib/functions";
+
+type SliderControlProps = {
+  id: string;
+  label: string;
+  /** Used in the accessible names, e.g. "Kelvin" or "brightness". */
+  name: string;
+  /** Raw value: may be out of range while the user types in the number input. */
+  value: number;
+  setValue: React.Dispatch<React.SetStateAction<number>>;
+  min: number;
+  max: number;
+  step: number;
+  defaultValue: number;
+  ticks: number[];
+  isAnimating: boolean;
+  setIsAnimating: (animating: boolean) => void;
+};
+
+/**
+ * Range slider with tick labels, -/+ buttons, a number input, reset and a
+ * back-and-forth animation.
+ */
+export function SliderControl({
+  id,
+  label,
+  name,
+  value,
+  setValue,
+  min,
+  max,
+  step,
+  defaultValue,
+  ticks,
+  isAnimating,
+  setIsAnimating,
+}: SliderControlProps) {
+  const safeValue = clamp(value, min, max);
+
+  usePingPong(isAnimating, setValue, min, max, step);
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setValue(Number(event.target.value));
+  };
+
+  return (
+    <div className="flex flex-col space-y-4">
+      <Label htmlFor={id}>{label}</Label>
+      <div className="flex flex-col space-y-1">
+        <Input
+          type="range"
+          id={id}
+          min={min}
+          max={max}
+          step={step}
+          value={safeValue}
+          onChange={handleChange}
+          className="bg-muted h-2 w-full cursor-pointer appearance-none rounded-lg px-0"
+        />
+        <div className="text-muted-foreground relative mx-1 h-5 text-sm">
+          {ticks.map((tick, index) => {
+            const position = ((tick - min) / (max - min)) * 100;
+            const align =
+              index === 0
+                ? ""
+                : index === ticks.length - 1
+                  ? "-translate-x-full"
+                  : "-translate-x-1/2";
+            return (
+              <span
+                key={tick}
+                className={`absolute ${align}`}
+                style={{ left: `${position}%` }}
+              >
+                {tick}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+      <div className="flex flex-row gap-2">
+        <ButtonGroup className="w-full">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setValue(clamp(safeValue - step, min, max))}
+            title={`Decrease ${name}`}
+          >
+            <Minus />
+          </Button>
+          <Input
+            type="number"
+            placeholder={name}
+            aria-label={name}
+            min={min}
+            max={max}
+            step={step}
+            value={value}
+            onChange={handleChange}
+            onBlur={() => setValue(safeValue)}
+            className="w-full text-center"
+          />
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setValue(clamp(safeValue + step, min, max))}
+            title={`Increase ${name}`}
+          >
+            <Plus />
+          </Button>
+        </ButtonGroup>
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => {
+            setIsAnimating(false);
+            setValue(defaultValue);
+          }}
+          title={`Reset ${name}`}
+        >
+          <RotateCcw />
+        </Button>
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => setIsAnimating(!isAnimating)}
+          title={isAnimating ? "Stop animation" : "Animate"}
+          aria-pressed={isAnimating}
+        >
+          {isAnimating ? <Pause /> : <RefreshCcw />}
+        </Button>
+      </div>
+    </div>
+  );
+}
