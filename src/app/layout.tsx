@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/navbar";
 import { ThemeProvider } from "./components/theme-provider";
+import { I18nProvider } from "@/i18n/i18n-provider";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -27,17 +28,19 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased`}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <Navbar />
-          <div className="mx-auto mb-16 max-w-5xl px-3 sm:px-4">
-            <main>{children}</main>
-          </div>
-        </ThemeProvider>
+        <I18nProvider>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <Navbar />
+            <div className="mx-auto mb-16 max-w-5xl px-3 sm:px-4">
+              <main>{children}</main>
+            </div>
+          </ThemeProvider>
+        </I18nProvider>
       </body>
     </html>
   );

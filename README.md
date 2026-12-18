@@ -12,6 +12,7 @@ Convert a color temperature in Kelvin into RGB, HEX and HSL, and preview the col
 - Full screen preview
 - Presets for common light sources (candle, incandescent, daylight, screens…)
 - Light and dark theme
+- Available in English, Portuguese, Spanish, French and German (picked from the browser language, can be changed in the menu)
 
 ## How the conversion works
 
@@ -48,3 +49,11 @@ npm run dev        # http://localhost:3000
 Every push to `main` builds the site and publishes it to GitHub Pages
 ([workflow](.github/workflows/nextjs.yml)). In the repository settings,
 **Pages → Source** must be set to **GitHub Actions**.
+
+## Translations
+
+Texts live in [`src/i18n/messages`](src/i18n/messages), one file per language.
+`en.ts` defines the keys; the other files are type-checked against it, and a
+test checks that every language has every key and the same placeholders. To add
+a language, create its file and register it in
+[`src/i18n/config.ts`](src/i18n/config.ts).

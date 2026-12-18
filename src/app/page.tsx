@@ -13,6 +13,7 @@ import {
   getHslFromRgb,
   getRgbFromTemperature,
 } from "@/lib/functions";
+import { useI18n } from "@/i18n/i18n-provider";
 
 const kelvin = { min: 1000, max: 15000, default: 6500, step: 100 };
 const brightness = { min: 0, max: 200, default: 100, step: 1 };
@@ -27,6 +28,7 @@ const kelvinTicks: number[] = [0, 1, 2, 3].map(
 const brightnessTicks: number[] = [0, 50, 100, 150, 200];
 
 export default function Home(): JSX.Element {
+  const t = useI18n().messages.controls;
   const [kelvinValue, setKelvinValue] = useState(kelvin.default);
   const [brightnessValue, setBrightnessValue] = useState(brightness.default);
   const [isAnimatingKelvin, setIsAnimatingKelvin] = useState(false);
@@ -64,8 +66,8 @@ export default function Home(): JSX.Element {
             <div className="flex basis-3/5 flex-col gap-6">
               <SliderControl
                 id="kelvin-range"
-                label="Select the color temperature:"
-                name="Kelvin"
+                label={t.kelvinLabel}
+                name={t.kelvin}
                 value={kelvinValue}
                 setValue={setKelvinValue}
                 min={kelvin.min}
@@ -78,8 +80,8 @@ export default function Home(): JSX.Element {
               />
               <SliderControl
                 id="brightness-range"
-                label="Select the brightness (%):"
-                name="Brightness"
+                label={t.brightnessLabel}
+                name={t.brightness}
                 value={brightnessValue}
                 setValue={setBrightnessValue}
                 min={brightness.min}

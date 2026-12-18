@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePingPong } from "@/hooks/use-ping-pong";
 import { clamp } from "@/lib/functions";
+import { useI18n } from "@/i18n/i18n-provider";
 
 type SliderControlProps = {
   id: string;
@@ -44,6 +45,8 @@ export function SliderControl({
   setIsAnimating,
 }: SliderControlProps) {
   const safeValue = clamp(value, min, max);
+  const { messages, format } = useI18n();
+  const t = messages.controls;
 
   usePingPong(isAnimating, setValue, min, max, step);
 
@@ -92,7 +95,7 @@ export function SliderControl({
             variant="outline"
             size="icon"
             onClick={() => setValue(clamp(safeValue - step, min, max))}
-            title={`Decrease ${name}`}
+            title={format(t.decrease, { name })}
           >
             <Minus />
           </Button>
@@ -112,7 +115,7 @@ export function SliderControl({
             variant="outline"
             size="icon"
             onClick={() => setValue(clamp(safeValue + step, min, max))}
-            title={`Increase ${name}`}
+            title={format(t.increase, { name })}
           >
             <Plus />
           </Button>
@@ -124,7 +127,7 @@ export function SliderControl({
             setIsAnimating(false);
             setValue(defaultValue);
           }}
-          title={`Reset ${name}`}
+          title={format(t.reset, { name })}
         >
           <RotateCcw />
         </Button>
@@ -132,7 +135,7 @@ export function SliderControl({
           variant="outline"
           size="icon"
           onClick={() => setIsAnimating(!isAnimating)}
-          title={isAnimating ? "Stop animation" : "Animate"}
+          title={isAnimating ? t.stopAnimation : t.animate}
           aria-pressed={isAnimating}
         >
           {isAnimating ? <Pause /> : <RefreshCcw />}

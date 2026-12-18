@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Globe } from "lucide-react";
+import { Check, Languages } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -12,25 +12,32 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-const languages: string[] = ["en", "pt", "es", "fr", "de"];
+import { localeNames, locales } from "@/i18n/config";
+import { useI18n } from "@/i18n/i18n-provider";
 
 export function LanguageToggle() {
+  const { locale, setLocale, messages } = useI18n();
+  const t = messages.nav;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon">
-          {/* <Languages className="scale-100" /> */}
-          <Globe />
-          <span className="sr-only">Language toggle</span>
+        <Button variant="ghost" size="icon" title={t.changeLanguage}>
+          <Languages />
+          <span className="sr-only">{t.changeLanguage}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Language</DropdownMenuLabel>
+        <DropdownMenuLabel>{t.language}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {languages.map((language) => (
-          <DropdownMenuItem key={language} onClick={() => language}>
-            {language.toUpperCase()}
+        {locales.map((code) => (
+          <DropdownMenuItem
+            key={code}
+            lang={code}
+            onClick={() => setLocale(code)}
+          >
+            {localeNames[code]}
+            {locale === code && <Check className="ml-auto" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
