@@ -10,13 +10,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { presets } from "@/lib/presets";
+import { cn } from "@/lib/utils";
 
 type PresetListProps = {
   onSelect: (kelvin: number) => void;
+  /** Current temperature, used to highlight the matching presets. */
+  current?: number;
 };
 
 /** Common light sources and their color temperature. */
-export function PresetList({ onSelect }: PresetListProps) {
+export function PresetList({ onSelect, current }: PresetListProps) {
   return (
     <Card className="py-3 sm:py-6">
       <CardHeader className="mb-4 px-3 sm:px-6">
@@ -25,11 +28,21 @@ export function PresetList({ onSelect }: PresetListProps) {
           Color temperature of common light sources
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col space-y-4 px-3 sm:px-6">
+      <CardContent className="flex flex-col px-1 sm:px-4">
         {presets.map((preset) => (
-          <div key={preset.name} className="flex flex-row space-x-4">
-            <span className="my-auto flex-1">{preset.name}</span>
-            <span className="text-muted-foreground my-auto w-18 flex-none text-right">
+          <div
+            key={preset.name}
+            className={cn(
+              "hover:bg-muted/50 flex flex-row space-x-4 rounded-md px-2 py-2 transition-colors",
+              current !== undefined &&
+                preset.value === current &&
+                "bg-muted hover:bg-muted",
+            )}
+          >
+            <span className="my-auto flex-1 text-sm sm:text-base">
+              {preset.name}
+            </span>
+            <span className="text-muted-foreground my-auto flex-none text-right text-sm whitespace-nowrap tabular-nums sm:text-base">
               {preset.getRangeString()}
             </span>
             <div className="flex flex-row space-x-2">

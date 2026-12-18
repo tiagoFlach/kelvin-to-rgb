@@ -34,7 +34,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <Navbar />
-          <div className="mx-auto mb-16 max-w-5xl px-1 sm:px-4">
+          <div className="mx-auto mb-16 max-w-5xl px-3 sm:px-4">
             <main>{children}</main>
           </div>
         </ThemeProvider>

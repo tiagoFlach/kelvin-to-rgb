@@ -99,7 +99,7 @@ export default function Home(): JSX.Element {
         </CardContent>
       </Card>
 
-      <PresetList onSelect={selectPreset} />
+      <PresetList onSelect={selectPreset} current={safeKelvin} />
 
       <Spectrum min={kelvin.min} max={kelvin.max} step={kelvin.step} />
     </div>
