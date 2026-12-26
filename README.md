@@ -44,6 +44,11 @@ npm run dev        # http://localhost:3000
 [Next.js](https://nextjs.org) (static export), React, Tailwind CSS,
 [shadcn/ui](https://ui.shadcn.com) and [Motion](https://motion.dev).
 
+## Claude Code skills
+
+[`.claude/skills`](.claude/skills) has the front-end design and UX review
+skills used on this page. Claude Code loads them automatically.
+
 ## Deploy
 
 Every push to `main` builds the site and publishes it to GitHub Pages

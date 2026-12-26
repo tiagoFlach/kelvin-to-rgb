@@ -167,7 +167,9 @@
  * Range slider with the same look in Safari, Chrome and Firefox. With
  * appearance: none, Safari on iOS ignores accent-color and draws no usable
  * thumb, so the track and a 28 px thumb (a comfortable touch target) are
- * drawn here. --range-fill is set inline to the current position.
+ * drawn here. Set inline: --range-stops, the colors along the track;
+ * --range-start and --range-end, its first and last colors; and --range-color,
+ * the color at the current position.
  */
 .range-slider {
   -webkit-appearance: none;
@@ -176,7 +178,14 @@
   height: 28px;
   background: transparent;
   cursor: pointer;
-  --range-fill: 50%;
+  /* The thumb center travels from 14 px to 100% - 14 px (half its width), so
+     the gradient covers the same distance and matches the color under it. */
+  --range-track: linear-gradient(to right, var(--range-stops)) 14px 0 /
+    calc(100% - 28px) 100% no-repeat;
+  --range-edge: inset 0 0 0 1px
+    color-mix(in oklab, var(--foreground) 15%, transparent);
+  --range-ring: 0 0 0 1px
+    color-mix(in oklab, var(--foreground) 55%, transparent);
 }
 
 .range-slider:focus {
@@ -184,25 +193,21 @@
 }
 
 .range-slider::-webkit-slider-runnable-track {
-  height: 8px;
+  height: 12px;
   border-radius: 9999px;
-  background: linear-gradient(
-    to right,
-    var(--primary) var(--range-fill),
-    var(--muted) var(--range-fill)
-  );
+  background:
+    var(--range-track),
+    linear-gradient(to right, var(--range-start) 50%, var(--range-end) 50%);
+  box-shadow: var(--range-edge);
 }
 
 .range-slider::-moz-range-track {
-  height: 8px;
+  height: 12px;
   border-radius: 9999px;
-  background: var(--muted);
-}
-
-.range-slider::-moz-range-progress {
-  height: 8px;
-  border-radius: 9999px;
-  background: var(--primary);
+  background:
+    var(--range-track),
+    linear-gradient(to right, var(--range-start) 50%, var(--range-end) 50%);
+  box-shadow: var(--range-edge);
 }
 
 .range-slider::-webkit-slider-thumb {
@@ -210,26 +215,35 @@
   appearance: none;
   width: 28px;
   height: 28px;
-  margin-top: -10px;
+  margin-top: -8px;
   border-radius: 9999px;
-  border: 2px solid var(--primary);
-  background: var(--background);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  border: 4px solid #fff;
+  background: var(--range-color);
+  box-shadow:
+    var(--range-ring),
+    0 1px 4px rgb(0 0 0 / 0.3);
 }
 
 .range-slider::-moz-range-thumb {
-  width: 24px;
-  height: 24px;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
   border-radius: 9999px;
-  border: 2px solid var(--primary);
-  background: var(--background);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  border: 4px solid #fff;
+  background: var(--range-color);
+  box-shadow:
+    var(--range-ring),
+    0 1px 4px rgb(0 0 0 / 0.3);
 }
 
 .range-slider:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--ring) 50%, transparent);
+  box-shadow:
+    var(--range-ring),
+    0 0 0 5px var(--ring);
 }
 
 .range-slider:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--ring) 50%, transparent);
+  box-shadow:
+    var(--range-ring),
+    0 0 0 5px var(--ring);
 }

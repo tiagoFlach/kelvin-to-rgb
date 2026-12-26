@@ -4,6 +4,7 @@ import {
   getHexFromRgb,
   getHexFromTemperature,
   getHslFromRgb,
+  getReadableTextColor,
   getRgbFromTemperature,
   getSpectre,
   MAX_KELVIN,
@@ -130,6 +131,17 @@ describe("getHslFromRgb", () => {
     const rgb = { r: 255, g: 128, b: 0 };
     getHslFromRgb(rgb);
     expect(rgb).toEqual({ r: 255, g: 128, b: 0 });
+  });
+});
+
+describe("getReadableTextColor", () => {
+  it.each([
+    [{ r: 255, g: 254, b: 250 }, "#000000"],
+    [{ r: 255, g: 68, b: 0 }, "#000000"],
+    [{ r: 60, g: 30, b: 0 }, "#ffffff"],
+    [{ r: 0, g: 0, b: 0 }, "#ffffff"],
+  ])("picks the text color for %o", (rgb, expected) => {
+    expect(getReadableTextColor(rgb)).toBe(expected);
   });
 });
 

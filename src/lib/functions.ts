@@ -161,6 +161,22 @@ export function applyBrightnessToRgb(
   return { r: apply(rgb.r), g: apply(rgb.g), b: apply(rgb.b) };
 }
 
+/** Black or white, whichever is easier to read on top of the color (WCAG). */
+export function getReadableTextColor(rgb: {
+  r: number;
+  g: number;
+  b: number;
+}): "#000000" | "#ffffff" {
+  const [r, g, b] = [rgb.r, rgb.g, rgb.b].map((channel) => {
+    const c = channel / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+  // Black and white have the same contrast at a luminance of about 0.179.
+  return luminance > 0.179 ? "#000000" : "#ffffff";
+}
+
 export function getSpectre(min: number, max: number, step: number): string[] {
   const spectre: string[] = [];
 
