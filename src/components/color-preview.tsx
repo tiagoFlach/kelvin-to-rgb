@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Expand, Shrink } from "lucide-react";
 import { motion } from "motion/react";
+import { IconSwap } from "@/components/icon-swap";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n/i18n-provider";
@@ -57,9 +58,9 @@ export function ColorPreview({ rgb }: ColorPreviewProps) {
           size="icon"
           onClick={() => setIsExpanded(!isExpanded)}
           title={isExpanded ? t.exitFullScreen : t.fullScreen}
-          className="rounded-full"
+          className="rounded-full motion-safe:hover:[&_svg]:scale-110"
         >
-          {isExpanded ? <Shrink /> : <Expand />}
+          <IconSwap active={isExpanded} on={<Shrink />} off={<Expand />} />
         </Button>
       </div>
     </motion.div>
