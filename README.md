@@ -32,13 +32,14 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-| Script              | What it does            |
-| ------------------- | ----------------------- |
-| `npm run dev`       | Development server      |
-| `npm run build`     | Static export to `out/` |
-| `npm run lint`      | ESLint                  |
-| `npm run typecheck` | TypeScript type check   |
-| `npm test`          | Unit tests (Vitest)     |
+| Script                 | What it does                                 |
+| ---------------------- | -------------------------------------------- |
+| `npm run dev`          | Development server                           |
+| `npm run build`        | Static export to `out/`                      |
+| `npm run lint`         | ESLint                                       |
+| `npm run typecheck`    | TypeScript type check                        |
+| `npm test`             | Unit tests (Vitest)                          |
+| `npm run check:search` | Search engine checks on `out/` (build first) |
 
 ## Stack
 
@@ -72,3 +73,11 @@ a language, create its file in both folders and register it in
 Each language has its own page, linked to the others with `hreflang` and listed
 in `sitemap.xml`. The public address is set in
 [`src/lib/site.ts`](src/lib/site.ts); change it there when using another domain.
+
+[`seo/site.test.ts`](seo/site.test.ts) checks that Google can open, read and
+index every page. It runs on the build in every pull request, and on the
+published site after each deploy and once a day
+([workflow](.github/workflows/search-check.yml)). It cannot tell whether Google
+has indexed the site; Google Search Console shows that. To register the site
+there, put the code of its HTML tag in `googleVerification`, in
+[`src/lib/site.ts`](src/lib/site.ts).

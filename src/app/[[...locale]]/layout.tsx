@@ -9,7 +9,12 @@ import { defaultLocale, locales, messages } from "@/i18n/config";
 import { getContent } from "@/i18n/content";
 import { I18nProvider } from "@/i18n/i18n-provider";
 import { type LocaleParams, localeFromParams } from "@/i18n/params";
-import { languageUrls, localeUrl, siteUrl } from "@/lib/site";
+import {
+  googleVerification,
+  languageUrls,
+  localeUrl,
+  siteUrl,
+} from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -46,6 +51,7 @@ export async function generateMetadata({
       images: [{ url: `${siteUrl}/og.png`, width: 1200, height: 630 }],
     },
     twitter: { card: "summary_large_image" },
+    verification: { google: googleVerification || undefined },
     formatDetection: { telephone: false },
     authors: {
       name: "Tiago Lucas Flach",
