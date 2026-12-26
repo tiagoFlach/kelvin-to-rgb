@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -32,47 +31,46 @@ export function PresetList({ onSelect, current }: PresetListProps) {
         <CardTitle>{t.title}</CardTitle>
         <CardDescription>{t.description}</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col">
-        {presets.map((preset) => (
-          <div
-            key={preset.id}
-            className={cn(
-              "hover:bg-muted/50 -mx-2 flex flex-row space-x-4 rounded-md px-2 py-2 transition-colors",
-              current !== undefined &&
-                preset.value === current &&
-                "bg-muted hover:bg-muted",
-            )}
-          >
-            <span className="my-auto min-w-19 flex-1 text-sm wrap-break-word hyphens-auto sm:text-base">
-              {t.items[preset.id]}
-            </span>
-            <span className="text-muted-foreground my-auto text-right text-sm tabular-nums sm:text-base sm:whitespace-nowrap">
-              {/* Keep the unit with its number when the range wraps. */}
-              {preset.getRangeString().replace(" ", "\u00a0")}
-            </span>
-            <div className="flex flex-row space-x-2">
-              <div
-                className="border-input my-auto size-9 rounded-md border"
+      <CardContent className="gap-x-8 md:columns-2">
+        {presets.map((preset) => {
+          const isCurrent = preset.value === current;
+
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => preset.value && onSelect(preset.value)}
+              aria-pressed={isCurrent}
+              title={format(t.use, { value: preset.getRangeString() })}
+              className={cn(
+                "group hover:bg-muted/60 focus-visible:ring-ring -mx-2 flex w-[calc(100%+1rem)] cursor-pointer break-inside-avoid items-center gap-3 rounded-md p-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset",
+                isCurrent && "bg-muted hover:bg-muted",
+              )}
+            >
+              <span
+                className="border-foreground/15 size-9 shrink-0 rounded-full border"
                 style={{ backgroundColor: `${preset.getColorHex()}` }}
-              ></div>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => preset.value && onSelect(preset.value)}
-                title={format(t.use, { value: preset.getRangeString() })}
-                className="my-auto motion-safe:hover:[&_svg]:translate-x-0.5"
-              >
-                <ArrowRight />
-              </Button>
-            </div>
-          </div>
-        ))}
+              ></span>
+              <span className="min-w-19 flex-1 text-sm wrap-break-word hyphens-auto">
+                {t.items[preset.id]}
+              </span>
+              <span className="text-muted-foreground text-right text-sm tabular-nums sm:whitespace-nowrap">
+                {/* Keep the unit with its number when the range wraps. */}
+                {preset.getRangeString().replace(" ", "\u00a0")}
+              </span>
+              <ArrowRight
+                aria-hidden="true"
+                className="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition duration-200 ease-out motion-safe:group-hover:translate-x-0.5"
+              />
+            </button>
+          );
+        })}
       </CardContent>
       <CardFooter className="justify-end">
         <span className="text-right text-sm">
           {t.source}:{" "}
           <Link
-            className="text-blue-500 hover:underline"
+            className="underline underline-offset-4 hover:no-underline"
             href="https://en.wikipedia.org/wiki/Color_temperature#Categorizing_different_lighting"
           >
             Wikipedia

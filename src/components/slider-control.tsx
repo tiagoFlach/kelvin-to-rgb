@@ -23,6 +23,10 @@ type SliderControlProps = {
   step: number;
   defaultValue: number;
   ticks: number[];
+  /** Colors along the track, from `min` to `max`. */
+  trackColors: string[];
+  /** Color at the current position, shown in the thumb. */
+  color: string;
   isAnimating: boolean;
   setIsAnimating: (animating: boolean) => void;
 };
@@ -42,6 +46,8 @@ export function SliderControl({
   step,
   defaultValue,
   ticks,
+  trackColors,
+  color,
   isAnimating,
   setIsAnimating,
 }: SliderControlProps) {
@@ -71,7 +77,10 @@ export function SliderControl({
           className="range-slider"
           style={
             {
-              "--range-fill": `${((safeValue - min) / (max - min)) * 100}%`,
+              "--range-stops": trackColors.join(", "),
+              "--range-start": trackColors[0],
+              "--range-end": trackColors[trackColors.length - 1],
+              "--range-color": color,
             } as React.CSSProperties
           }
         />

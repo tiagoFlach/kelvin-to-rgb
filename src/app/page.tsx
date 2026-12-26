@@ -10,8 +10,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   clamp,
   getHexFromRgb,
+  getHexFromTemperature,
   getHslFromRgb,
   getRgbFromTemperature,
+  getSpectre,
 } from "@/lib/functions";
 import { useI18n } from "@/i18n/i18n-provider";
 
@@ -26,6 +28,8 @@ const kelvinTicks: number[] = [0, 1, 2, 3].map(
     ) * kelvin.step,
 );
 const brightnessTicks: number[] = [0, 50, 100, 150, 200];
+
+const kelvinColors = getSpectre(kelvin.min, kelvin.max, 500);
 
 export default function Home(): JSX.Element {
   const t = useI18n().messages.controls;
@@ -44,6 +48,9 @@ export default function Home(): JSX.Element {
     return { rgb, hex: getHexFromRgb(rgb), hsl: getHslFromRgb(rgb) };
   }, [safeKelvin, safeBrightness]);
 
+  // The color at 100% brightness, in the middle of the brightness slider
+  const pureColor = getHexFromTemperature(safeKelvin);
+
   const values: { title: string; value: string }[] = [
     { title: "Kelvin", value: `${safeKelvin} K` },
     { title: "RGB", value: `(${rgb.r}, ${rgb.g}, ${rgb.b})` },
@@ -60,9 +67,9 @@ export default function Home(): JSX.Element {
     <div className="space-y-4">
       <Card>
         <CardContent className="flex flex-col gap-6">
-          <ColorPreview rgb={rgb} />
+          <ColorPreview rgb={rgb} label={`${safeKelvin} K`} />
 
-          <div className="flex flex-col gap-6 space-x-0 md:flex-row">
+          <div className="flex flex-col gap-6 md:flex-row">
             <div className="flex basis-3/5 flex-col gap-6">
               <SliderControl
                 id="kelvin-range"
@@ -75,6 +82,8 @@ export default function Home(): JSX.Element {
                 step={kelvin.step}
                 defaultValue={kelvin.default}
                 ticks={kelvinTicks}
+                trackColors={kelvinColors}
+                color={pureColor}
                 isAnimating={isAnimatingKelvin}
                 setIsAnimating={setIsAnimatingKelvin}
               />
@@ -89,12 +98,12 @@ export default function Home(): JSX.Element {
                 step={brightness.step}
                 defaultValue={brightness.default}
                 ticks={brightnessTicks}
+                trackColors={["#000000", pureColor, "#ffffff"]}
+                color={hex}
                 isAnimating={isAnimatingBrightness}
                 setIsAnimating={setIsAnimatingBrightness}
               />
             </div>
-
-            <div className="my-auto hidden h-32 w-0 border-l md:block"></div>
 
             <ColorValues values={values} />
           </div>
@@ -103,7 +112,12 @@ export default function Home(): JSX.Element {
 
       <PresetList onSelect={selectPreset} current={safeKelvin} />
 
-      <Spectrum min={kelvin.min} max={kelvin.max} step={kelvin.step} />
+      <Spectrum
+        min={kelvin.min}
+        max={kelvin.max}
+        step={kelvin.step}
+        current={safeKelvin}
+      />
     </div>
   );
 }

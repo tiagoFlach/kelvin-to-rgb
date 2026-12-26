@@ -5,15 +5,18 @@ import { Expand, Shrink } from "lucide-react";
 import { motion } from "motion/react";
 import { IconSwap } from "@/components/icon-swap";
 import { Button } from "@/components/ui/button";
+import { getReadableTextColor } from "@/lib/functions";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n/i18n-provider";
 
 type ColorPreviewProps = {
   rgb: { r: number; g: number; b: number };
+  /** Shown over the color, except in full screen. */
+  label: string;
 };
 
 /** Color swatch that can expand to full screen. */
-export function ColorPreview({ rgb }: ColorPreviewProps) {
+export function ColorPreview({ rgb, label }: ColorPreviewProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const t = useI18n().messages.preview;
 
@@ -37,22 +40,41 @@ export function ColorPreview({ rgb }: ColorPreviewProps) {
     };
   }, [isExpanded]);
 
+  const color = `${rgb.r}, ${rgb.g}, ${rgb.b}`;
+
   return (
     <motion.div
       layout
       transition={{ type: "tween" }}
       id="color"
       className={cn(
-        "group flex items-end justify-end border p-0 shadow-sm",
+        "group flex items-end justify-between border p-0",
         isExpanded
           ? "fixed inset-0 z-50 h-dvh w-full touch-none rounded-none"
           : "aspect-video max-h-96 w-full rounded-lg",
       )}
-      style={{ backgroundColor: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})` }}
+      style={{
+        backgroundColor: `rgb(${color})`,
+        // The color lights the card around it.
+        boxShadow: `0 8px 48px -8px rgba(${color}, 0.45)`,
+      }}
     >
+      {!isExpanded && (
+        <motion.span
+          layout="position"
+          // The same value is in the list of formats below.
+          aria-hidden="true"
+          className="p-4 text-4xl leading-none font-semibold tracking-tight tabular-nums sm:p-6 sm:text-6xl"
+          style={{ color: getReadableTextColor(rgb) }}
+        >
+          {label}
+        </motion.span>
+      )}
       {/* In full screen, keep the button clear of the home indicator and the
           rounded corners of notched iPhones. */}
-      <div className={cn("p-3", isExpanded && "safe-fullscreen-button")}>
+      <div
+        className={cn("ml-auto p-3", isExpanded && "safe-fullscreen-button")}
+      >
         <Button
           variant="secondary"
           size="icon"
