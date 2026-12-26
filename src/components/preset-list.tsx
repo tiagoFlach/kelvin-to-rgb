@@ -59,7 +59,7 @@ export function PresetList({ onSelect, current }: PresetListProps) {
                 size="icon"
                 onClick={() => preset.value && onSelect(preset.value)}
                 title={format(t.use, { value: preset.getRangeString() })}
-                className="my-auto"
+                className="my-auto motion-safe:hover:[&_svg]:translate-x-0.5"
               >
                 <ArrowRight />
               </Button>

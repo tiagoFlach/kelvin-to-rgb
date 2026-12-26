@@ -3,6 +3,7 @@
 import { Minus, Pause, Plus, RefreshCcw, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
+import { IconSwap } from "@/components/icon-swap";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePingPong } from "@/hooks/use-ping-pong";
@@ -132,6 +133,7 @@ export function SliderControl({
             setValue(defaultValue);
           }}
           title={format(t.reset, { name })}
+          className="motion-safe:hover:[&_svg]:-rotate-45 motion-safe:active:[&_svg]:-rotate-180"
         >
           <RotateCcw />
         </Button>
@@ -142,7 +144,7 @@ export function SliderControl({
           title={isAnimating ? t.stopAnimation : t.animate}
           aria-pressed={isAnimating}
         >
-          {isAnimating ? <Pause /> : <RefreshCcw />}
+          <IconSwap active={isAnimating} on={<Pause />} off={<RefreshCcw />} />
         </Button>
       </div>
     </div>
