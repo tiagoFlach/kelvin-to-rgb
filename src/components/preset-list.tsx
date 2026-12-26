@@ -27,27 +27,28 @@ export function PresetList({ onSelect, current }: PresetListProps) {
   const t = messages.presets;
 
   return (
-    <Card className="py-3 sm:py-6">
-      <CardHeader className="mb-4 px-3 sm:px-6">
-        <CardTitle className="text-xl">{t.title}</CardTitle>
+    <Card>
+      <CardHeader>
+        <CardTitle>{t.title}</CardTitle>
         <CardDescription>{t.description}</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col px-1 sm:px-4">
+      <CardContent className="flex flex-col">
         {presets.map((preset) => (
           <div
             key={preset.id}
             className={cn(
-              "hover:bg-muted/50 flex flex-row space-x-4 rounded-md px-2 py-2 transition-colors",
+              "hover:bg-muted/50 -mx-2 flex flex-row space-x-4 rounded-md px-2 py-2 transition-colors",
               current !== undefined &&
                 preset.value === current &&
                 "bg-muted hover:bg-muted",
             )}
           >
-            <span className="my-auto flex-1 text-sm sm:text-base">
+            <span className="my-auto min-w-19 flex-1 text-sm wrap-break-word hyphens-auto sm:text-base">
               {t.items[preset.id]}
             </span>
-            <span className="text-muted-foreground my-auto flex-none text-right text-sm whitespace-nowrap tabular-nums sm:text-base">
-              {preset.getRangeString()}
+            <span className="text-muted-foreground my-auto text-right text-sm tabular-nums sm:text-base sm:whitespace-nowrap">
+              {/* Keep the unit with its number when the range wraps. */}
+              {preset.getRangeString().replace(" ", "\u00a0")}
             </span>
             <div className="flex flex-row space-x-2">
               <div
@@ -67,7 +68,7 @@ export function PresetList({ onSelect, current }: PresetListProps) {
           </div>
         ))}
       </CardContent>
-      <CardFooter className="justify-end px-3 sm:px-6">
+      <CardFooter className="justify-end">
         <span className="text-right text-sm">
           {t.source}:{" "}
           <Link

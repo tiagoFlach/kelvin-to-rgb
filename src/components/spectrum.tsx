@@ -26,12 +26,12 @@ export function Spectrum({ min, max, step }: SpectrumProps) {
   const range = format(t.range, { min, max });
 
   return (
-    <Card className="py-3 sm:py-6">
-      <CardHeader className="px-3 sm:px-6">
-        <CardTitle className="text-xl">{t.title}</CardTitle>
+    <Card>
+      <CardHeader>
+        <CardTitle>{t.title}</CardTitle>
         <CardDescription>{range}</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col space-y-1 px-3 sm:px-6">
+      <CardContent className="flex flex-col gap-1">
         <div
           className="h-32 rounded-lg border shadow-sm"
           role="img"
@@ -45,7 +45,7 @@ export function Spectrum({ min, max, step }: SpectrumProps) {
           <span>{max} K</span>
         </div>
       </CardContent>
-      <CardFooter className="justify-end px-3 sm:px-6">
+      <CardFooter className="justify-end">
         <span className="text-right text-sm">
           {t.algorithm}:{" "}
           <Link

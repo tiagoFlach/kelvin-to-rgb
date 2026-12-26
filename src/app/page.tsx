@@ -58,8 +58,8 @@ export default function Home(): JSX.Element {
 
   return (
     <div className="space-y-4">
-      <Card className="py-3 sm:py-6">
-        <CardContent className="flex flex-col space-y-6 px-3 sm:px-6">
+      <Card>
+        <CardContent className="flex flex-col gap-6">
           <ColorPreview rgb={rgb} />
 
           <div className="flex flex-col gap-6 space-x-0 md:flex-row">
