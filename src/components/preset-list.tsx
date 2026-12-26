@@ -43,11 +43,12 @@ export function PresetList({ onSelect, current }: PresetListProps) {
                 "bg-muted hover:bg-muted",
             )}
           >
-            <span className="my-auto min-w-0 flex-1 text-sm wrap-break-word hyphens-auto sm:text-base">
+            <span className="my-auto min-w-19 flex-1 text-sm wrap-break-word hyphens-auto sm:text-base">
               {t.items[preset.id]}
             </span>
-            <span className="text-muted-foreground my-auto flex-none text-right text-sm whitespace-nowrap tabular-nums sm:text-base">
-              {preset.getRangeString()}
+            <span className="text-muted-foreground my-auto text-right text-sm tabular-nums sm:text-base sm:whitespace-nowrap">
+              {/* Keep the unit with its number when the range wraps. */}
+              {preset.getRangeString().replace(" ", "\u00a0")}
             </span>
             <div className="flex flex-row space-x-2">
               <div
