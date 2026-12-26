@@ -19,6 +19,11 @@ export const localeNames: Record<Locale, string> = {
 
 export const messages: Record<Locale, Messages> = { en, pt, es, fr, de };
 
+/** Path of a language's page: "/" for the default one, "/pt/" for others. */
+export function localePath(locale: Locale): string {
+  return locale === defaultLocale ? "/" : `/${locale}/`;
+}
+
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && locales.includes(value as Locale);
 }

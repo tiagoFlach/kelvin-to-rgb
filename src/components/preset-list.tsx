@@ -28,7 +28,9 @@ export function PresetList({ onSelect, current }: PresetListProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t.title}</CardTitle>
+        <CardTitle>
+          <h2>{t.title}</h2>
+        </CardTitle>
         <CardDescription>{t.description}</CardDescription>
       </CardHeader>
       <CardContent className="gap-x-8 md:columns-2">

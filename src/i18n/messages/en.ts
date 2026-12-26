@@ -1,4 +1,10 @@
 const en = {
+  siteName: "Kelvin to RGB",
+  suggestion: {
+    available: "This page is also available in English.",
+    view: "View in English",
+    close: "Close",
+  },
   nav: {
     github: "GitHub repository",
     theme: "Theme",
@@ -62,7 +68,7 @@ const en = {
 
 export default en;
 
-type DeepStrings<T> = {
+export type DeepStrings<T> = {
   [K in keyof T]: T[K] extends string ? string : DeepStrings<T[K]>;
 };
 

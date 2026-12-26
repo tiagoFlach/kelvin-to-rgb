@@ -31,7 +31,8 @@ const brightnessTicks: number[] = [0, 50, 100, 150, 200];
 
 const kelvinColors = getSpectre(kelvin.min, kelvin.max, 500);
 
-export default function Home(): JSX.Element {
+/** The interactive part of the page: preview, sliders, presets and spectrum. */
+export function Converter(): JSX.Element {
   const t = useI18n().messages.controls;
   const [kelvinValue, setKelvinValue] = useState(kelvin.default);
   const [brightnessValue, setBrightnessValue] = useState(brightness.default);

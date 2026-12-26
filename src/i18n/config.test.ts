@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { format, locales, matchLocale, messages } from "./config";
+import { format, localePath, locales, matchLocale, messages } from "./config";
+import { contents } from "./content";
 
 type Tree = { [key: string]: string | Tree };
 
@@ -26,11 +27,14 @@ function placeholders(tree: Tree): Record<string, string[]> {
   return result;
 }
 
-describe("translations", () => {
-  const english = messages.en as unknown as Tree;
+describe.each([
+  ["messages", messages],
+  ["content", contents],
+])("translations: %s", (_name, texts) => {
+  const english = texts.en as unknown as Tree;
 
   it.each(locales)("%s has every key, none empty", (locale) => {
-    const tree = messages[locale] as unknown as Tree;
+    const tree = texts[locale] as unknown as Tree;
     expect(keys(tree).sort()).toEqual(keys(english).sort());
     for (const key of keys(tree)) {
       const value = key
@@ -41,7 +45,7 @@ describe("translations", () => {
   });
 
   it.each(locales)("%s keeps the same placeholders", (locale) => {
-    expect(placeholders(messages[locale] as unknown as Tree)).toEqual(
+    expect(placeholders(texts[locale] as unknown as Tree)).toEqual(
       placeholders(english),
     );
   });
@@ -60,6 +64,13 @@ describe("matchLocale", () => {
   it("falls back to English", () => {
     expect(matchLocale([])).toBe("en");
     expect(matchLocale(["ja"])).toBe("en");
+  });
+});
+
+describe("localePath", () => {
+  it("keeps the default language at the root", () => {
+    expect(localePath("en")).toBe("/");
+    expect(localePath("pt")).toBe("/pt/");
   });
 });
 
