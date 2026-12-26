@@ -51,7 +51,7 @@ export function PresetList({ onSelect, current }: PresetListProps) {
                 className="border-foreground/15 size-9 shrink-0 rounded-full border"
                 style={{ backgroundColor: `${preset.getColorHex()}` }}
               ></span>
-              <span className="min-w-0 flex-1 text-sm wrap-break-word hyphens-auto">
+              <span className="min-w-19 flex-1 text-sm wrap-break-word hyphens-auto">
                 {t.items[preset.id]}
               </span>
               <span className="text-muted-foreground text-right text-sm tabular-nums sm:whitespace-nowrap">
