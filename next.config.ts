@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   output: "export",
   // Set by the Pages workflow (e.g. "/kelvin-to-rgb"); empty for local dev.
   basePath: process.env.PAGES_BASE_PATH || "",
+  // Writes pt/index.html instead of pt.html, so /pt/ works on GitHub Pages.
+  trailingSlash: true,
   images: { unoptimized: true },
 };
 

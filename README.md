@@ -11,8 +11,9 @@ Convert a color temperature in Kelvin into RGB, HEX and HSL, and preview the col
 - RGB, HEX and HSL values
 - Full screen preview
 - Presets for common light sources (candle, incandescent, daylight, screens…)
+- Chart of RGB, HEX and HSL values from 1000 K to 15000 K
 - Light and dark theme
-- Available in English, Portuguese, Spanish, French and German (picked from the browser language, can be changed in the menu)
+- Available in English, Portuguese, Spanish, French and German (one address per language, such as `/pt/`; the page suggests the browser language)
 
 ## How the conversion works
 
@@ -31,13 +32,14 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-| Script              | What it does            |
-| ------------------- | ----------------------- |
-| `npm run dev`       | Development server      |
-| `npm run build`     | Static export to `out/` |
-| `npm run lint`      | ESLint                  |
-| `npm run typecheck` | TypeScript type check   |
-| `npm test`          | Unit tests (Vitest)     |
+| Script                 | What it does                                 |
+| ---------------------- | -------------------------------------------- |
+| `npm run dev`          | Development server                           |
+| `npm run build`        | Static export to `out/`                      |
+| `npm run lint`         | ESLint                                       |
+| `npm run typecheck`    | TypeScript type check                        |
+| `npm test`             | Unit tests (Vitest)                          |
+| `npm run check:search` | Search engine checks on `out/` (build first) |
 
 ## Stack
 
@@ -57,8 +59,25 @@ Every push to `main` builds the site and publishes it to GitHub Pages
 
 ## Translations
 
-Texts live in [`src/i18n/messages`](src/i18n/messages), one file per language.
+Interface texts live in [`src/i18n/messages`](src/i18n/messages). The page title,
+description and longer texts live in [`src/i18n/content`](src/i18n/content).
+Each folder has one file per language.
 `en.ts` defines the keys; the other files are type-checked against it, and a
 test checks that every language has every key and the same placeholders. To add
-a language, create its file and register it in
-[`src/i18n/config.ts`](src/i18n/config.ts).
+a language, create its file in both folders and register it in
+[`src/i18n/config.ts`](src/i18n/config.ts) and
+[`src/i18n/content/index.ts`](src/i18n/content/index.ts).
+
+## Search engines
+
+Each language has its own page, linked to the others with `hreflang` and listed
+in `sitemap.xml`. The public address is set in
+[`src/lib/site.ts`](src/lib/site.ts); change it there when using another domain.
+
+[`seo/site.test.ts`](seo/site.test.ts) checks that Google can open, read and
+index every page. It runs on the build in every pull request, and on the
+published site after each deploy and once a day
+([workflow](.github/workflows/search-check.yml)). It cannot tell whether Google
+has indexed the site; Google Search Console shows that. To register the site
+there, put the code of its HTML tag in `googleVerification`, in
+[`src/lib/site.ts`](src/lib/site.ts).

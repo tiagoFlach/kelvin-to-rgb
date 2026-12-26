@@ -1,6 +1,12 @@
 import type { Messages } from "./en";
 
 const es: Messages = {
+  siteName: "Kelvin a RGB",
+  suggestion: {
+    available: "Esta página también está disponible en español.",
+    view: "Ver en español",
+    close: "Cerrar",
+  },
   nav: {
     github: "Repositorio en GitHub",
     theme: "Tema",

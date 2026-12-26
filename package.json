@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
+    "check:search": "vitest run --config vitest.seo.config.ts",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },

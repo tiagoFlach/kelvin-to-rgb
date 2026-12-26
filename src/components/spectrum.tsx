@@ -30,7 +30,9 @@ export function Spectrum({ min, max, step, current }: SpectrumProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t.title}</CardTitle>
+        <CardTitle>
+          <h2>{t.title}</h2>
+        </CardTitle>
         <CardDescription>{range}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-1">

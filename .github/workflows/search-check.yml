@@ -1,0 +1,41 @@
+name: Search check
+
+# Checks that Google can open, read and index the published site.
+on:
+  schedule:
+    # Every day at 09:17 UTC
+    - cron: "17 9 * * *"
+  # After each deploy
+  workflow_run:
+    workflows: ["Deploy Next.js site to Pages"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check the published site
+        env:
+          SEO_BASE_URL: https://tiagoflach.github.io/kelvin-to-rgb
+        # GitHub Pages can serve the previous version for about 10 minutes.
+        run: |
+          for attempt in 1 2 3 4 5; do
+            npm run check:search && exit 0
+            [ "$attempt" = 5 ] || sleep 180
+          done
+          exit 1
